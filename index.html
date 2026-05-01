@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wumpus World – Knowledge-Based Logic Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-icon">🧠</span>
+      <div>
+        <h1 class="brand-title">Wumpus World</h1>
+        <p class="brand-sub">Knowledge-Based Logic Agent</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-kb">Propositional Logic KB</span>
+      <span class="badge badge-res">Resolution Refutation</span>
+      <span class="badge badge-dyn">Dynamic Grid</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════ MAIN LAYOUT ═══════════════════════════ -->
+<main class="app-main">
+
+  <!-- LEFT PANEL: Controls + Metrics + KB -->
+  <aside class="side-panel" id="left-panel">
+
+    <!-- Grid Setup -->
+    <section class="card" id="setup-card">
+      <h2 class="card-title"><span class="icon">⚙️</span> Grid Setup</h2>
+      <div class="form-row">
+        <label>Rows <span class="hint">(3–8)</span>
+          <input type="number" id="inp-rows" min="3" max="8" value="4"/>
+        </label>
+        <label>Cols <span class="hint">(3–8)</span>
+          <input type="number" id="inp-cols" min="3" max="8" value="4"/>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Pits <span class="hint">(1–6)</span>
+          <input type="number" id="inp-pits" min="1" max="6" value="3"/>
+        </label>
+        <label>Step Delay ms
+          <input type="number" id="inp-delay" min="100" max="3000" value="600"/>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-init">🗺️ New Episode</button>
+        <button class="btn btn-accent" id="btn-step" disabled>👣 Step</button>
+        <button class="btn btn-success" id="btn-auto" disabled>▶ Auto-Run</button>
+        <button class="btn btn-danger" id="btn-stop" disabled>⏹ Stop</button>
+      </div>
+    </section>
+
+    <!-- Percept Dashboard -->
+    <section class="card" id="percept-card">
+      <h2 class="card-title"><span class="icon">📡</span> Current Percepts</h2>
+      <div class="percept-row">
+        <div class="percept-chip" id="chip-breeze">💨 Breeze</div>
+        <div class="percept-chip" id="chip-stench">🦨 Stench</div>
+        <div class="percept-chip" id="chip-glitter">✨ Glitter</div>
+        <div class="percept-chip" id="chip-bump">🧱 Bump</div>
+        <div class="percept-chip" id="chip-scream">😱 Scream</div>
+      </div>
+      <div class="agent-pos-row">
+        Agent @ <span class="mono" id="agent-pos">—</span>
+        &nbsp;|&nbsp; Score: <span class="mono score" id="score-val">0</span>
+      </div>
+    </section>
+
+    <!-- Metrics -->
+    <section class="card" id="metrics-card">
+      <h2 class="card-title"><span class="icon">📊</span> Inference Metrics</h2>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-val" id="m-steps">0</div>
+          <div class="metric-label">Inference Steps</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="m-clauses">0</div>
+          <div class="metric-label">KB Clauses</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="m-safe">0</div>
+          <div class="metric-label">Safe Cells</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="m-visited">0</div>
+          <div class="metric-label">Visited Cells</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="m-unknown">0</div>
+          <div class="metric-label">Unknown Cells</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="m-danger">0</div>
+          <div class="metric-label">Confirmed Danger</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status Log -->
+    <section class="card" id="log-card">
+      <h2 class="card-title"><span class="icon">📋</span> Agent Log</h2>
+      <div class="log-box" id="log-box"></div>
+    </section>
+
+  </aside>
+
+  <!-- CENTER: Grid + Legend -->
+  <section class="center-panel">
+
+    <div class="grid-container">
+      <div class="grid-wrap" id="grid-wrap">
+        <div class="grid-placeholder">
+          <div class="placeholder-icon">🗺️</div>
+          <p>Configure the grid and click<br/><strong>New Episode</strong> to begin.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot dot-agent"></span>Agent</span>
+      <span class="legend-item"><span class="legend-dot dot-safe"></span>Safe (proven)</span>
+      <span class="legend-item"><span class="legend-dot dot-visited"></span>Visited</span>
+      <span class="legend-item"><span class="legend-dot dot-unknown"></span>Unknown</span>
+      <span class="legend-item"><span class="legend-dot dot-danger"></span>Confirmed Danger</span>
+      <span class="legend-item"><span class="legend-dot dot-frontier"></span>Frontier Candidate</span>
+    </div>
+
+    <!-- KB Viewer -->
+    <section class="card kb-card">
+      <h2 class="card-title"><span class="icon">🔬</span> Knowledge Base — CNF Clauses
+        <button class="btn-small" id="btn-kb-toggle">Hide</button>
+      </h2>
+      <div class="kb-scroll" id="kb-scroll">
+        <p class="kb-empty">No clauses yet.</p>
+      </div>
+    </section>
+
+  </section>
+
+  <!-- RIGHT PANEL: Resolution Trace -->
+  <aside class="side-panel" id="right-panel">
+
+    <section class="card" id="resolution-card">
+      <h2 class="card-title"><span class="icon">⚗️</span> Resolution Trace</h2>
+      <div class="res-scroll" id="res-scroll">
+        <p class="res-empty">Resolution steps will appear here.</p>
+      </div>
+    </section>
+
+    <section class="card" id="legend2-card">
+      <h2 class="card-title"><span class="icon">📖</span> Algorithm Summary</h2>
+      <div class="algo-summary">
+        <p><strong>1. TELL:</strong> After each percept, new biconditional rules are added to the KB (e.g. <code>B₂₁ ⟺ P₁₁ ∨ P₃₁ ∨ P₂₂</code>).</p>
+        <p><strong>2. CNF Conversion:</strong> All KB sentences are converted to Conjunctive Normal Form (set of clauses).</p>
+        <p><strong>3. ASK via Resolution Refutation:</strong> To prove <code>¬P_r,c</code>, add <code>P_r,c</code> to the KB and resolve. A contradiction (empty clause) proves safety.</p>
+        <p><strong>4. Movement:</strong> Agent moves to a frontier cell proven safe. Falls back to unvisited unknown cells when no proof exists.</p>
+      </div>
+    </section>
+
+  </aside>
+
+</main>
+
+<!-- Game-over overlay -->
+<div class="overlay" id="overlay" style="display:none">
+  <div class="overlay-box">
+    <div class="overlay-icon" id="overlay-icon">💀</div>
+    <h2 id="overlay-title">Game Over</h2>
+    <p id="overlay-msg">The agent fell into a pit.</p>
+    <div class="overlay-stats" id="overlay-stats"></div>
+    <button class="btn btn-primary" id="btn-restart">🔄 New Episode</button>
+  </div>
+</div>
+
+<script src="agent.js"></script>
+</body>
+</html>
